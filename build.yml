@@ -1,0 +1,75 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      telegram:
+        description: "Отправить APK в Telegram-канал"
+        type: boolean
+        default: true
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      # свой ключ подписи из секретов (если добавлены) — иначе сборка подписывается старым ключом
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/primm.jks"
+            echo "PRIMM_KEYSTORE=$RUNNER_TEMP/primm.jks" >> "$GITHUB_ENV"
+            echo "::add-mask::$KEYSTORE_PASS"
+            echo "PRIMM_KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+            echo "подписываю своим ключом"
+          else echo "секретов ключа нет — старый ключ"; fi
+      - name: Build
+        run: |
+          set -o pipefail
+          gradle assembleDebug 2>&1 | tee build.log || { grep -E "^e: |error:|FAILURE|What went wrong" -A3 build.log | head -40 | sed 's/^/::error::/'; exit 1; }
+      - run: |
+          ls app/build/outputs/apk/debug/
+          mv app/build/outputs/apk/debug/app-universal-debug.apk PRIMM.apk
+          mv app/build/outputs/apk/debug/app-arm64-v8a-debug.apk PRIMM-64bit.apk
+          mv app/build/outputs/apk/debug/app-armeabi-v7a-debug.apk PRIMM-32bit.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: PRIMM (сборка ${{ github.run_number }})
+          files: |
+            PRIMM.apk
+            PRIMM-64bit.apk
+            PRIMM-32bit.apk
+
+      # APK в Telegram-канал: если в сообщении коммита есть #release (или ручной запуск с галочкой).
+      # Нужны секреты репозитория TG_BOT_TOKEN (бот из @BotFather, админ канала) и TG_CHAT_ID (@имя_канала или -100…)
+      - name: Telegram
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          MSG: ${{ github.event.head_commit.message }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' && inputs.telegram }}
+        run: |
+          if [ -z "$TG_BOT_TOKEN" ] || [ -z "$TG_CHAT_ID" ]; then echo "нет секретов — пропускаю"; exit 0; fi
+          case "$MSG" in *"#release"*) ;; *) [ "$MANUAL" = "true" ] || { echo "без #release — пропускаю"; exit 0; } ;; esac
+          NOTE=$(printf '%s' "$MSG" | sed -n 's/.*#release *//p' | head -1)
+          CAP="PRIMM 1.${{ github.run_number }} 🚀"
+          [ -n "$NOTE" ] && CAP="$CAP
+          $NOTE"
+          CAP="$CAP
+
+          PRIMM.apk — подходит всем (если не знаешь, что качать — этот)"
+          curl -sf -F chat_id="$TG_CHAT_ID" --form-string caption="$CAP" \
+            -F document=@PRIMM.apk "https://api.telegram.org/bot$TG_BOT_TOKEN/sendDocument" > /dev/null && echo "отправлено в Telegram"

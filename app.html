@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>PRIMM</title>
+<style>
+@font-face{font-family:"Unbounded";font-weight:500;src:url(fonts/unbounded-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Unbounded";font-weight:500;src:url(fonts/unbounded-cyrillic-500-normal.woff2) format("woff2");unicode-range:U+0400-045F,U+0490-0491}
+:root{
+  --bg:#F3EDF7;--key:#FFFBFE;--keyText:#1D1B20;--fn:#E8DEF8;--fnText:#1D192B;--accent:#6750A4;--onAccent:#fff;--press:#D0BCFF;
+  --spring:cubic-bezier(.34,1.8,.5,1);
+  --muted:color-mix(in srgb,var(--keyText) 62%,transparent);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--keyText);
+  font-family:"Google Sans Flex","Google Sans",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+main{max-width:520px;margin:0 auto;padding:12px 18px 40px;position:relative}
+svg{display:block}
+button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
+
+/* ---------- появление блоков на пружине ---------- */
+.in{animation:rise .7s var(--spring) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.96)}}
+
+/* ---------- шапка ---------- */
+.hero{position:relative;height:250px;display:grid;place-items:center;margin-top:6px}
+.deco{position:absolute;pointer-events:none}
+.deco.d1{width:250px;height:250px;fill:var(--fn);opacity:.9;animation:spin 46s linear infinite}
+.deco.d2{width:120px;height:120px;fill:var(--press);opacity:.55;right:2%;top:4px;animation:spin 30s linear infinite reverse}
+.deco.d3{width:70px;height:70px;fill:color-mix(in srgb,var(--accent) 30%,var(--bg));left:4%;bottom:14px;animation:spin 24s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.logo{position:relative;width:132px;height:132px;display:grid;place-items:center;animation:logoIn 1s var(--spring) backwards .1s}
+@keyframes logoIn{from{transform:scale(.3) rotate(-70deg);opacity:0}}
+.logo svg.shape{position:absolute;inset:0;width:132px;height:132px;fill:var(--accent);transition:transform .9s var(--spring)}
+.logo:active svg.shape{transform:rotate(40deg) scale(.92)}
+.logo .glyph{position:relative;width:60px;height:60px;color:var(--onAccent)}
+h1{font-family:Unbounded,"Google Sans",sans-serif;font-weight:500;font-size:40px;letter-spacing:.5px;text-align:center;margin:4px 0 4px}
+.sub{text-align:center;color:var(--muted);font-size:16px;margin:0 0 22px;line-height:1.4}
+
+/* ---------- волнистый прогресс (M3 Expressive) ---------- */
+.prog{display:flex;align-items:center;justify-content:space-between;margin:0 4px 10px;font-size:14px;font-weight:600}
+.prog b{color:var(--accent)}
+.wave{position:relative;height:14px;margin:0 2px 20px}
+.wave .track{position:absolute;left:0;right:0;top:5px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.wave .fill{position:absolute;left:0;top:0;bottom:0;width:0;overflow:hidden;transition:width 1s var(--spring)}
+.wave .fill svg{height:14px;width:1200px;animation:flow 1.6s linear infinite}
+.wave .fill path{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round}
+.wave .dot{position:absolute;right:0;top:5px;width:4px;height:4px;border-radius:2px;background:var(--accent)}
+@keyframes flow{to{transform:translateX(-24px)}}
+
+/* ---------- карточки шагов ---------- */
+.step{position:relative;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;padding:18px;
+  margin-bottom:12px;border-radius:28px;background:var(--key);
+  transition:background .35s,border-radius .6s var(--spring),transform .5s var(--spring)}
+.step.active{background:var(--fn);color:var(--fnText);border-radius:34px}
+.step.done{background:color-mix(in srgb,var(--key) 70%,var(--bg))}
+.step.locked{opacity:.55}
+.step.locked .btn{pointer-events:none}
+.step.locked .try{opacity:1}
+/* выполненный шаг сворачивается: остаётся заголовок и галочка */
+.step.done{padding:12px 18px;align-items:center}
+.step.done p{display:none}
+.step.done h3{margin:0}
+.step.done .act{display:none}
+.step.done h3::after{content:" — готово";font-weight:500;color:var(--accent)}
+.badge{position:relative;width:48px;height:48px;display:grid;place-items:center;font-weight:700;font-size:18px}
+.badge svg.bs{position:absolute;inset:0;width:48px;height:48px;fill:color-mix(in srgb,var(--accent) 18%,transparent);
+  transition:fill .3s,transform .8s var(--spring)}
+.step.active .badge svg.bs{fill:var(--accent)}
+.step.active .badge span{color:var(--onAccent)}
+.step.done .badge svg.bs{fill:var(--accent);transform:rotate(60deg)}
+.badge span{position:relative;transition:opacity .2s,transform .4s var(--spring)}
+.badge svg.ck{position:absolute;width:24px;height:24px;stroke:var(--onAccent);stroke-width:3;fill:none;stroke-linecap:round;
+  stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .5s .15s ease-out}
+.step.done .badge span{opacity:0;transform:scale(.3)}
+.step.done .badge svg.ck{stroke-dashoffset:0}
+.step h3{margin:2px 0 4px;font-size:18px;font-weight:700}
+.step p{margin:0;font-size:14px;line-height:1.45;color:var(--muted)}
+.step.active p{color:color-mix(in srgb,var(--fnText) 72%,transparent)}
+.step .act{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.btn{height:52px;padding:0 24px;border-radius:26px;background:var(--accent);color:var(--onAccent);font-size:16px;font-weight:600;
+  display:inline-flex;align-items:center;gap:10px;transition:transform .45s var(--spring),border-radius .45s var(--spring),background .2s}
+.btn:active{transform:scale(.94);border-radius:14px}
+.btn.tonal{background:var(--fn);color:var(--fnText)}
+.step.active .btn.tonal{background:var(--key);color:var(--keyText)}
+.btn svg{width:20px;height:20px}
+.btn.wide{width:100%;justify-content:center}
+.ok{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;font-weight:600;font-size:14px;
+  background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);animation:pop .5s var(--spring)}
+.ok svg{width:18px;height:18px}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+
+/* ---------- поле "попробуй" ---------- */
+.try{grid-column:1/-1}
+.try textarea{width:100%;min-height:96px;resize:none;border:0;outline:0;border-radius:22px;padding:16px 18px;font:inherit;font-size:17px;
+  background:var(--bg);color:var(--keyText);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent);
+  transition:box-shadow .3s,border-radius .5s var(--spring)}
+.try textarea:focus{box-shadow:inset 0 0 0 2.5px var(--accent);border-radius:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chips span{font-size:13px;padding:8px 12px;border-radius:12px;background:var(--fn);color:var(--fnText)}
+
+/* ---------- всё готово ---------- */
+.ready{display:none;text-align:center;padding:22px 18px;margin-bottom:12px;border-radius:34px;background:var(--accent);color:var(--onAccent)}
+.ready.show{display:block;animation:rise .8s var(--spring)}
+.ready h2{margin:0 0 4px;font-size:24px}
+.ready p{margin:0;opacity:.85;font-size:15px}
+
+/* ---------- возможности ---------- */
+h2.sec{font-size:20px;margin:30px 6px 12px}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.feat{padding:16px;border-radius:24px;background:var(--key);transition:transform .45s var(--spring),border-radius .5s var(--spring)}
+.feat:active{transform:scale(.95);border-radius:34px}
+.feat .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;margin-bottom:10px;
+  background:var(--fn);color:var(--fnText);transition:border-radius .6s var(--spring),transform .6s var(--spring)}
+.feat:nth-child(3n+1) .ic{border-radius:50%}
+.feat:nth-child(3n+2) .ic{border-radius:14px 22px 14px 22px}
+.feat:active .ic{transform:rotate(-12deg) scale(1.08);border-radius:22px}
+.feat .ic svg{width:24px;height:24px}
+.feat b{display:block;font-size:15px;margin-bottom:3px}
+.feat small{font-size:12.5px;color:var(--muted);line-height:1.35;display:block}
+
+/* ---------- фон ---------- */
+.card{padding:18px;border-radius:28px;background:var(--key)}
+.card p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.45}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin-top:26px;line-height:1.6}
+.foot .gear{display:inline-block;vertical-align:-3px;width:16px;height:16px}
+
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+/* ---------- вкладки и нижняя навигация (Material 3 Expressive) ---------- */
+.view.off{display:none}
+.view.enter{animation:tabIn .6s var(--spring) backwards}
+.view.enter.back{animation-name:tabBack}
+@keyframes tabIn{from{opacity:0;transform:translateX(42px) scale(.97)}}
+@keyframes tabBack{from{opacity:0;transform:translateX(-42px) scale(.97)}}
+#home main{padding-bottom:110px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;height:84px;display:flex;justify-content:center;gap:8px;padding:12px 16px 16px;
+  background:color-mix(in srgb,var(--fn) 50%,var(--bg));border-radius:28px 28px 0 0;
+  box-shadow:0 -6px 24px rgba(0,0,0,.06)}
+.nav button{flex:1;max-width:180px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12.5px;font-weight:600;
+  color:var(--muted);transition:color .25s}
+.nav .ni{position:relative;width:64px;height:34px;display:grid;place-items:center}
+.nav .ni::before{content:"";position:absolute;inset:0;border-radius:17px;background:var(--press);
+  transform:scaleX(.35);opacity:0;transition:transform .6s var(--spring),opacity .2s}
+.nav .ni svg{position:relative;width:24px;height:24px;transition:transform .5s var(--spring)}
+.nav button.on{color:var(--keyText)}
+.nav button.on .ni{color:var(--fnText)}
+.nav button.on .ni::before{transform:none;opacity:1}
+.nav button.on .ni svg{animation:nIco .6s var(--spring)}
+@keyframes nIco{40%{transform:scale(.78) rotate(-12deg)}}
+.nav button:active .ni svg{transform:scale(.85)}
+
+/* ---------- вкладка "Настройки" ---------- */
+#settings{position:relative;max-width:560px;margin:0 auto;padding:0 0 120px}
+.tbar{position:fixed;left:0;right:0;top:0;z-index:30;height:60px;display:flex;align-items:center;justify-content:center;
+  font-size:19px;font-weight:600;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .25s,box-shadow .25s}
+.tbar.show{opacity:1;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.sh{padding:34px 24px 18px;transform-origin:0 100%}
+.sh h1{margin:0;font-family:"Unbounded","Google Sans Flex",sans-serif;font-weight:500;font-size:36px;letter-spacing:-.5px;line-height:1.1}
+.sh p{margin:8px 0 0;font-size:15px;color:var(--muted)}
+.sh .chip{display:inline-flex;align-items:center;gap:6px;margin-top:14px;height:32px;padding:0 14px;border-radius:16px;
+  background:var(--fn);color:var(--fnText);font-size:13px;font-weight:600}
+.sh .chip i{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(.55);opacity:.5}}
+.pvs{position:sticky;top:64px;z-index:20;padding:0 14px;pointer-events:none}
+.pvs::before{content:"";position:absolute;left:0;right:0;top:-6px;height:calc(var(--vh,0px) + 26px);
+  background:linear-gradient(var(--bg) calc(100% - 22px),transparent);opacity:var(--vo,0);pointer-events:none}
+.pvw{position:relative;border-radius:30px;overflow:hidden;pointer-events:auto;transform-origin:50% 0;
+  box-shadow:0 10px 30px rgba(0,0,0,.14);will-change:transform;
+  transition:height .55s var(--spring),border-radius .3s}
+.pvw iframe{width:100%;height:100%;border:0;display:block}
+.stf{display:block;width:100%;height:1600px;border:0;margin-top:16px}
+.stfoot{text-align:center;color:var(--muted);font-size:13px;padding:6px 0 0}
+.pvs,.stf,.sh{animation:rise .8s var(--spring) backwards}
+.pvs{animation-delay:.06s}.stf{animation-delay:.14s}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="home" class="view">
+<main>
+  <div class="hero">
+    <svg class="deco d1" viewBox="0 0 100 100"><path id="cookie12"/></svg>
+    <svg class="deco d2" viewBox="0 0 100 100"><path id="flower"/></svg>
+    <svg class="deco d3" viewBox="0 0 100 100"><path id="cookie6"/></svg>
+    <div class="logo" id="logo">
+      <svg class="shape" viewBox="0 0 100 100"><path id="cookie9"/></svg>
+      <svg class="glyph" viewBox="0 0 60 60" fill="currentColor">
+        <rect x="8" y="14" width="10" height="10" rx="3.5"/><rect x="25" y="14" width="10" height="10" rx="3.5"/><rect x="42" y="14" width="10" height="10" rx="3.5"/>
+        <rect x="16.5" y="29" width="10" height="10" rx="3.5" opacity=".7"/><rect x="33.5" y="29" width="10" height="10" rx="3.5" opacity=".7"/>
+        <rect x="13" y="44" width="34" height="8" rx="4"/>
+      </svg>
+    </div>
+  </div>
+  <h1 class="in" style="animation-delay:.15s">PRIMM</h1>
+  <p class="sub in" style="animation-delay:.22s">Клавиатура в стиле Material&nbsp;3&nbsp;Expressive.<br>Два шага — и можно печатать.</p>
+
+  <div class="in" style="animation-delay:.3s">
+    <div class="prog"><span id="progText">Осталось 2 шага</span><b id="progNum">0 / 2</b></div>
+    <div class="wave"><div class="track"></div><div class="dot"></div>
+      <div class="fill" id="waveFill"><svg viewBox="0 0 1200 14" preserveAspectRatio="none"><path id="wavePath"/></svg></div></div>
+  </div>
+
+  <div class="ready" id="ready"><h2>Всё готово 🎉</h2><p>PRIMM — твоя клавиатура. Попробуй ниже!</p></div>
+
+  <section class="step in" id="s1" style="animation-delay:.38s">
+    <div class="badge"><svg class="bs" viewBox="0 0 100 100"><path class="sh"/></svg><span>1</span>
+      <svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <div><h3>Включи PRIMM</h3>
+      <p>В списке клавиатур включи переключатель у PRIMM. Android покажет предупреждение — так он делает для любой клавиатуры.</p></div>
+    <div class="act" id="a1"></div>
+  </section>
+
+  <section class="step in" id="s2" style="animation-delay:.46s">
+    <div class="badge"><svg class="bs" viewBox="0 0 100 100"><path class="sh"/></svg><span>2</span>
+      <svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <div><h3>Выбери её основной</h3><p>В появившемся окне нажми на PRIMM.</p></div>
+    <div class="act" id="a2"></div>
+  </section>
+
+  <section class="step in" id="s3" style="animation-delay:.54s">
+    <div class="badge"><svg class="bs" viewBox="0 0 100 100"><path class="sh"/></svg><span>3</span>
+      <svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <div><h3>Попробуй</h3><p>Напиши что-нибудь — свайпом или как обычно.</p></div>
+    <div class="try"><textarea id="tryBox" placeholder="Напиши что-нибудь…"></textarea>
+      <div class="chips"><span>Веди пальцем по буквам</span><span>Зажми точку</span><span>Зажми букву — цифра</span><span>⚙️ — настройки</span></div></div>
+  </section>
+
+  <h2 class="sec in" style="animation-delay:.6s">Что умеет</h2>
+  <div class="feats in" id="feats" style="animation-delay:.66s"></div>
+
+  <h2 class="sec">Фон клавиатуры</h2>
+  <div class="card"><p id="bgText">Поставь любое фото на фон — особенно красиво в стилях Liquid Glass и Матовый.</p>
+    <div class="row" id="bgRow"></div></div>
+
+  <div class="foot">Все остальные настройки — прямо в клавиатуре:<br>нажми
+    <svg class="gear" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54A.48.48 0 0 0 13.93 2h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.49.49 0 0 0 .12.61l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>
+    сверху на клавиатуре<br><span id="ver"></span></div>
+</main>
+</div>
+
+<!-- вкладка "Настройки": живое превью клавиатуры + все настройки (тот же код, что в самой клавиатуре) -->
+<div id="settings" class="view off">
+  <div class="tbar" id="tbar">Настройки</div>
+  <div class="sh" id="sh"><h1>Настройки</h1><p>Всё, что умеет PRIMM, — в одном месте</p><span class="chip"><i></i>Превью меняется вживую</span></div>
+  <div class="pvs" id="pvs"><div class="pvw" id="pvw"><iframe id="pv" title="Превью клавиатуры"></iframe></div></div>
+  <iframe id="st" class="stf" title="Настройки клавиатуры" scrolling="no"></iframe>
+  <div class="stfoot" id="stfoot"></div>
+</div>
+
+<nav class="nav" id="nav">
+  <button data-tab="home" class="on"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></span>Главная</button>
+  <button data-tab="settings"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>Настройки</button>
+</nav>
+
+<script>
+// ---------- связь с Android (в браузере — заглушка для превью) ----------
+const App = window.App || (() => {
+  const st = { en: false, def: false, bg: false };
+  window.__st = st;
+  return {
+    theme: () => '', enabled: () => st.en, isDefault: () => st.def, hasBg: () => st.bg, version: () => '1.16',
+    openEnable() { st.en = true; setTimeout(refresh, 300); }, openPicker() { st.def = true; setTimeout(refresh, 300); },
+    pickBg() { st.bg = true; refresh(); }, clearBg() { st.bg = false; refresh(); }, haptic() {},
+    getCfg: () => localStorage.getItem('cfg') || '', setCfg: v => localStorage.setItem('cfg', v),
+    bgVersion: () => 0, getBg: () => '', fontVersion: () => 0, fontName: () => '', getFont: () => '', soundName: () => '',
+    setSound() {}, click() {}, pickFont() {}, clearFont() {}, pickSound() {}, clearSound() {},
+  };
+})();
+const $ = id => document.getElementById(id);
+
+// ---------- пружина Material 3 Expressive ----------
+(function () {
+  if (!CSS.supports('transition-timing-function', 'linear(0, 1)')) return;
+  const z = .55, k = 520, w0 = Math.sqrt(k), wd = w0 * Math.sqrt(1 - z * z), T = -Math.log(.002) / (z * w0), p = [];
+  for (let i = 0; i <= 60; i++) { const t = T * i / 60; p.push(i === 60 ? 1 : +(1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + z * w0 / wd * Math.sin(wd * t))).toFixed(4)); }
+  document.documentElement.style.setProperty('--spring', `linear(${p.join(',')})`);
+})();
+
+// ---------- цвета из обоев ----------
+try {
+  const t = JSON.parse(App.theme() || 'null');
+  if (t) { const c = t.night ? t.dark : t.light; for (const k in c) document.documentElement.style.setProperty('--' + k, c[k]); }
+} catch (e) {}
+
+// ---------- формы M3 Expressive: "печеньки" и "цветок" ----------
+function shape(n, depth, r = 50) {
+  let d = '';
+  for (let i = 0; i <= 360; i += 2) {
+    const a = i * Math.PI / 180, rr = r - depth + depth * Math.cos(n * a);
+    d += (i ? 'L' : 'M') + (50 + rr * Math.cos(a)).toFixed(2) + ' ' + (50 + rr * Math.sin(a)).toFixed(2);
+  }
+  return d + 'Z';
+}
+$('cookie12').setAttribute('d', shape(12, 3));
+$('cookie9').setAttribute('d', shape(9, 4));
+$('cookie6').setAttribute('d', shape(6, 5));
+$('flower').setAttribute('d', shape(8, 9));
+document.querySelectorAll('.badge .sh').forEach(p => p.setAttribute('d', shape(8, 5)));
+// волна прогресса
+(function () { let d = 'M0 7'; for (let x = 0; x <= 1200; x += 2) d += ` L${x} ${(7 + 3.2 * Math.sin(x / 24 * 2 * Math.PI)).toFixed(2)}`; $('wavePath').setAttribute('d', d); })();
+
+// ---------- значки ----------
+const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const IC = {
+  open: I('<path d="M7 17L17 7M9 7h8v8"/>'),
+  pick: I('<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/>'),
+  check: I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  photo: I('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'),
+  close: I('<path d="M6 6l12 12M18 6L6 18"/>'),
+};
+const FEATS = [
+  ['Свайп-набор', 'Веди пальцем по буквам — слово само', '<path d="M4 17c3-6 5-8 7-5s3 3 5-2 3-4 4-3"/><circle cx="4" cy="17" r="1.5"/>'],
+  ['Т9 и автозамена', 'Подсказки и исправление опечаток', '<path d="M4 7h16M4 12h10M4 17h7"/><path d="M17 15l2 2 3-4"/>'],
+  ['Переводчик', '11 языков прямо в клавиатуре', '<path d="M3 5h10M8 3v2M5 5c.6 3 2.6 5.6 5.5 7M11 5c-.8 3.4-3.2 6.2-7 7.6"/><path d="M12.5 21l4.25-10L21 21M14 17.5h5.5"/>'],
+  ['Буфер обмена', 'Всё, что копировал, под рукой', '<rect x="5" y="5" width="14" height="16" rx="3"/><path d="M9 3h6v4H9z"/>'],
+  ['Эмодзи', 'Почти 1900, по категориям', '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2M9 9.5v.5M15 9.5v.5"/>'],
+  ['3 стиля', 'Expressive, Матовый, Liquid Glass', '<path d="M12 3l2.6 5.6L20 10l-4.3 3.8L17 20l-5-3-5 3 1.3-6.2L4 10l5.4-1.4z"/>'],
+  ['Цвета и шрифты', 'Из обоев или свои, 6 шрифтов', '<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="16" cy="10" r="1.3"/><path d="M12 21a3 3 0 0 1 0-6h2a3 3 0 0 0 3-3"/>'],
+  ['Снег ❄️', 'Новогодний снегопад', '<path d="M12 2v20M4.9 6.5l14.2 11M19.1 6.5L4.9 17.5M9 4l3 2 3-2M9 20l3-2 3 2"/>'],
+];
+$('feats').innerHTML = FEATS.map(([n, d, ic]) => `<div class="feat"><div class="ic">${I(ic)}</div><b>${n}</b><small>${d}</small></div>`).join('');
+try { $('ver').textContent = 'Версия ' + App.version(); } catch (e) {}
+
+// ---------- шаги ----------
+let prev = null;
+function btn(id, label, icon, cls = '') { return `<button class="btn ${cls}" data-a="${id}">${icon}${label}</button>`; }
+function refresh() {
+  const en = App.enabled(), def = en && App.isDefault(), n = (en ? 1 : 0) + (def ? 1 : 0);
+  const s1 = $('s1'), s2 = $('s2'), s3 = $('s3');
+  s1.className = 'step ' + (en ? 'done' : 'active');
+  s2.className = 'step ' + (def ? 'done' : en ? 'active' : 'locked');
+  s3.className = 'step ' + (def ? 'active' : 'locked');
+  $('a1').innerHTML = en ? `<span class="ok">${IC.check}Включена</span>` : btn('enable', 'Открыть настройки', IC.open);
+  $('a2').innerHTML = def ? `<span class="ok">${IC.check}Выбрана</span>`
+    : btn('picker', 'Выбрать клавиатуру', IC.pick, en ? '' : 'tonal');
+  $('tryBox').placeholder = def ? 'Напиши что-нибудь…' : 'Можно попробовать и сейчас — но PRIMM ещё не выбрана';
+  $('progNum').textContent = `${n} / 2`;
+  $('progText').textContent = n === 2 ? 'Готово!' : n === 1 ? 'Остался 1 шаг' : 'Осталось 2 шага';
+  $('waveFill').style.width = `calc(${n * 50}% - ${n === 2 ? 0 : 4}px)`;
+  $('ready').classList.toggle('show', n === 2);
+  // фон
+  const bg = App.hasBg();
+  $('bgText').textContent = bg ? 'Фото стоит на фоне клавиатуры. Можно сменить или убрать.'
+    : 'Поставь любое фото на фон — особенно красиво в стилях Liquid Glass и Матовый.';
+  $('bgRow').innerHTML = btn('bg', bg ? 'Сменить фото' : 'Выбрать фото', IC.photo, 'tonal') + (bg ? btn('nobg', 'Убрать', IC.close, 'tonal') : '');
+  // только что всё сделал — праздник
+  if (prev !== null && prev < 2 && n === 2) { confetti(); setTimeout(() => { $('tryBox').focus(); App.showKeyboard && App.showKeyboard(); }, 700); }
+  prev = n;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b) return;
+  App.haptic();
+  const a = b.dataset.a;
+  setTimeout(() => {           // даём пружине кнопки отыграть
+    if (a === 'enable') App.openEnable();
+    if (a === 'picker') App.openPicker();
+    if (a === 'bg') App.pickBg();
+    if (a === 'nobg') App.clearBg();
+  }, 120);
+});
+$('logo').addEventListener('click', () => App.haptic());
+// тап по полю — точно открываем клавиатуру и прокручиваем поле над ней
+['click', 'focus'].forEach(ev => $('tryBox').addEventListener(ev, () => {
+  if (App.showKeyboard) App.showKeyboard();
+  setTimeout(() => $('tryBox').scrollIntoView({ block: 'center', behavior: 'smooth' }), 350);
+}));
+
+// ---------- конфетти ----------
+function confetti() {
+  const cv = $('confetti'), ctx = cv.getContext('2d'), d = devicePixelRatio;
+  cv.width = innerWidth * d; cv.height = innerHeight * d;
+  const cs = getComputedStyle(document.documentElement);
+  const cols = ['--accent', '--press', '--fn', '--onAccent'].map(v => cs.getPropertyValue(v).trim());
+  const P = Array.from({ length: 90 }, () => ({
+    x: innerWidth / 2, y: innerHeight * .35, vx: (Math.random() - .5) * 13, vy: -Math.random() * 13 - 4,
+    s: 5 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[Math.random() * 3 | 0], round: Math.random() < .4,
+  }));
+  const t0 = performance.now();
+  (function f(now) {
+    const t = now - t0;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (const p of P) {
+      p.vy += .38; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.globalAlpha = Math.max(0, 1 - t / 2200); ctx.translate(p.x * d, p.y * d); ctx.rotate(p.r); ctx.fillStyle = p.c;
+      if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.s * d / 2, 0, 7); ctx.fill(); } else ctx.fillRect(-p.s * d / 2, -p.s * d / 4, p.s * d, p.s * d / 2);
+      ctx.restore();
+    }
+    if (t < 2300) requestAnimationFrame(f); else ctx.clearRect(0, 0, cv.width, cv.height);
+  })(t0);
+}
+
+// ---------- вкладки ----------
+const PV_H = { xs: 188, s: 252, m: 292, l: 336 };
+let tab = 'home', stLoaded = false, pvH = 292;
+const scrollPos = { home: 0, settings: 0 };
+function sizePreview() {
+  let c = {}; try { c = JSON.parse(App.getCfg ? App.getCfg() || '{}' : '{}'); } catch (e) {}
+  pvH = PV_H[c.size] || 292;
+  $('pvw').style.height = pvH + 'px';
+  $('pvs').style.height = pvH + 'px';
+  onScroll();
+}
+function openTab(t, quiet) {
+  if (t === tab) return;
+  scrollPos[tab] = scrollY;
+  const back = t === 'home';
+  tab = t;
+  if (!quiet) App.haptic();
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  for (const id of ['home', 'settings']) {
+    const v = $(id);
+    v.classList.toggle('off', id !== t);
+    v.classList.remove('enter', 'back');
+    if (id === t) { void v.offsetWidth; v.classList.add('enter'); v.classList.toggle('back', back); }
+  }
+  if (t === 'settings' && !stLoaded) {         // настройки грузим, только когда впервые открыли вкладку
+    stLoaded = true; sizePreview();
+    $('pv').src = 'keyboard.html?mode=preview';
+    $('st').src = 'keyboard.html?mode=settings';
+    try { $('stfoot').textContent = 'PRIMM ' + (App.version ? App.version() : ''); } catch (e) {}
+  }
+  window.scrollTo(0, scrollPos[t] || 0);
+  onScroll();
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) openTab(b.dataset.tab); });
+
+// прокрутка: большой заголовок сворачивается в верхнюю панель, превью уменьшается и "плавает" сверху
+let ticking = false;
+function onScroll() {
+  if (ticking) return; ticking = true;
+  requestAnimationFrame(() => {
+    ticking = false;
+    if (tab !== 'settings') { $('tbar').classList.remove('show'); return; }
+    const y = scrollY, sh = $('sh'), shH = sh.offsetHeight;
+    const a = Math.min(1, y / (shH * .8));
+    sh.style.opacity = 1 - a;
+    sh.style.transform = `scale(${1 - a * .12}) translateY(${a * 12}px)`;
+    $('tbar').classList.toggle('show', y > shH - 70);
+    const p = Math.min(1, Math.max(0, (y - shH + 64) / 260));
+    $('pvw').style.transform = `scale(${1 - p * .38})`;
+    $('pvw').style.borderRadius = (30 + p * 14) + 'px';
+    $('pvs').style.setProperty('--vh', pvH * (1 - p * .38) + 'px');
+    $('pvs').style.setProperty('--vo', Math.min(1, p * 4));
+  });
+}
+addEventListener('scroll', onScroll, { passive: true });
+
+// сообщения от страниц настроек и превью
+addEventListener('message', e => {
+  const d = e.data;
+  if (d && typeof d === 'object' && d.h) { $('st').style.height = Math.ceil(d.h) + 'px'; return; }   // высота страницы настроек
+  if (d && typeof d === 'object' && 'page' in d) {                 // перешли в раздел настроек / назад
+    stPage = d.page;
+    if (d.moved) {
+      // прокручиваем так, чтобы заголовок раздела встал сразу под плавающим превью
+      const stTop = $('st').offsetTop, shH = $('sh').offsetHeight;
+      const vis = y => 64 + pvH * (1 - .38 * Math.min(1, Math.max(0, (y - shH + 64) / 260))) + 34;
+      let y = 0; while (y < stTop && stTop - y > vis(y)) y += 2;
+      if (Math.abs(scrollY - y) > 4) window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+    return;
+  }
+  if (d && typeof d === 'object' && typeof d.y === 'number') {      // найденная настройка — прокрутить к ней
+    window.scrollTo({ top: Math.max(0, $('st').offsetTop + d.y - innerHeight * .45), behavior: 'smooth' }); return;
+  }
+  if (d !== 'cfg') return;
+  sizePreview();
+  try { $('pv').contentWindow.postMessage('cfg', '*'); } catch (err) {}
+});
+// кнопка «назад» телефона: из раздела настроек — на главную настроек, из настроек — на главную приложения
+let stPage = '';
+function appBack() {
+  if (tab === 'settings' && stPage) { try { $('st').contentWindow.postMessage('back', '*'); } catch (e) {} stPage = ''; return true; }
+  if (tab === 'settings') { openTab('home'); return true; }
+  return false;
+}
+// вернулись из выбора файла (шрифт/звук/фон) — обновить обе страницы
+const _refresh = refresh;
+refresh = function () {
+  _refresh();
+  if (stLoaded) for (const id of ['pv', 'st']) try { $(id).contentWindow.postMessage('cfg', '*'); } catch (e) {}
+};
+
+refresh();
+</script>
+</body>
+</html>

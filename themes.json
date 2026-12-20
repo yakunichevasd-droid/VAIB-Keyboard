@@ -1,0 +1,65 @@
+{
+ "_": "Галерея тем PRIMM. Чтобы добавить тему: name — название, by — автор, code — код темы из настроек.",
+ "themes": [
+  {
+   "name": "Сакура",
+   "by": "PRIMM",
+   "code": "PRIMM-glass-pink-light-nunito-40-soft-60-0-Lsakura"
+  },
+  {
+   "name": "Обсидиан",
+   "by": "PRIMM",
+   "code": "PRIMM-glass-violet-dark-system-40-click-60-0-Lobsidian"
+  },
+  {
+   "name": "Галактика",
+   "by": "PRIMM",
+   "code": "PRIMM-glass-blue-dark-unbounded-40-click-60-0-Lgalaxy"
+  },
+  {
+   "name": "Северное сияние",
+   "by": "PRIMM",
+   "code": "PRIMM-matte-teal-dark-system-40-soft-60-0-Laurora"
+  },
+  {
+   "name": "Мята",
+   "by": "PRIMM",
+   "code": "PRIMM-m3-green-light-comfortaa-0-soft-50-0"
+  },
+  {
+   "name": "Апельсин",
+   "by": "PRIMM",
+   "code": "PRIMM-m3-orange-light-nunito-0-bubble-55-0"
+  },
+  {
+   "name": "Океан",
+   "by": "PRIMM",
+   "code": "PRIMM-m3-blue-light-system-0-drop-55-0"
+  },
+  {
+   "name": "Монохром",
+   "by": "PRIMM",
+   "code": "PRIMM-m3-mono-dark-mono-0-mech-70-d"
+  },
+  {
+   "name": "Вишня",
+   "by": "PRIMM",
+   "code": "PRIMM-matte-red-dark-system-0-click-60-0"
+  },
+  {
+   "name": "Прозрачная",
+   "by": "PRIMM",
+   "code": "PRIMM-clear-violet-auto-system-0-click-60-0"
+  },
+  {
+   "name": "Печатная машинка",
+   "by": "PRIMM",
+   "code": "PRIMM-m3-mono-light-mono-0-typewriter-70-d"
+  },
+  {
+   "name": "Снежная",
+   "by": "PRIMM",
+   "code": "PRIMM-glass-blue-light-comfortaa-30-soft-50-s"
+  }
+ ]
+}
